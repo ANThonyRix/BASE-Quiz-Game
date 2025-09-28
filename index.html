@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BASE Quiz Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+        
+        canvas {
+            border: 2px solid #00FFFF;
+            box-shadow: 0 0 20px #00FFFF;
+            background: linear-gradient(180deg, #1a0033 0%, #000011 100%);
+        }
+        
+        .main-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00FFFF;
+            text-align: center;
+            z-index: 15;
+            background: rgba(0, 0, 0, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            border: 3px solid #00FFFF;
+            box-shadow: 0 0 40px #00FFFF;
+            max-width: 500px;
+        }
+
+        .game-title {
+            font-size: 36px;
+            font-weight: bold;
+            text-shadow: 0 0 20px #00FFFF;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #00FFFF, #FF0080);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .game-subtitle {
+            font-size: 24px;
+            color: #FF0080;
+            text-shadow: 0 0 15px #FF0080;
+            margin-bottom: 30px;
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #00FFFF, #0080FF);
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            margin: 20px 0;
+            cursor: pointer;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 10px;
+            box-shadow: 0 0 20px #00FFFF;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            background: linear-gradient(45deg, #FF0080, #FF4000);
+            box-shadow: 0 0 30px #FF0080;
+            transform: scale(1.05);
+        }
+
+        .controls {
+            font-size: 16px;
+            color: #FFFF00;
+            text-shadow: 0 0 10px #FFFF00;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .controls-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #00FF00;
+            text-shadow: 0 0 10px #00FF00;
+        }
+
+        .countdown-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #FFFF00;
+            text-align: center;
+            font-size: 48px;
+            font-weight: bold;
+            text-shadow: 0 0 30px #FFFF00;
+            z-index: 12;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px 50px;
+            border-radius: 15px;
+            border: 3px solid #FFFF00;
+            box-shadow: 0 0 40px #FFFF00;
+        }
+        
+        .game-over, .quiz-screen, .final-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #FF0080;
+            text-align: center;
+            font-size: 24px;
+            text-shadow: 0 0 10px #FF0080;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #00FFFF;
+            box-shadow: 0 0 30px #00FFFF;
+        }
+
+        .quiz-screen {
+            color: #00FFFF;
+            text-shadow: 0 0 10px #00FFFF;
+            max-width: 600px;
+        }
+
+        .final-screen {
+            color: #00FF00;
+            text-shadow: 0 0 10px #00FF00;
+        }
+        
+        .pause-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00FFFF;
+            text-align: center;
+            font-size: 24px;
+            text-shadow: 0 0 10px #00FFFF;
+            z-index: 10;
+        }
+        
+        .restart-btn, .quiz-btn {
+            background: #00FFFF;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px 5px;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px #00FFFF;
+        }
+        
+        .restart-btn:hover, .quiz-btn:hover {
+            background: #FF0080;
+            color: #fff;
+            box-shadow: 0 0 15px #FF0080;
+        }
+
+        .quiz-question {
+            font-size: 20px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .quiz-answers {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-btn {
+            font-size: 18px;
+            padding: 15px 20px;
+            text-align: left;
+        }
+
+        .correct {
+            background: #00FF00 !important;
+            color: #000 !important;
+        }
+
+        .incorrect {
+            background: #FF0000 !important;
+            color: #fff !important;
+        }
+
+        .final-image {
+            max-width: 200px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .quiz-progress {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #FFFF00;
+        }
+
+        .sound-control {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 20;
+            display: none;
+        }
+
+        .sound-btn {
+            background: rgba(0, 255, 255, 0.8);
+            color: #000;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    
+    <!-- Sound Control -->
+    <div class="sound-control">
+        <button id="soundToggle" class="sound-btn">🔊</button>
+        <button id="volumeUp" class="sound-btn">🔊</button>
+        <button id="musicToggle" class="sound-btn">🎵</button>
+    </div>
+    
+    <!-- Main Menu -->
+    <div id="mainMenu" class="main-menu">
+        <div class="game-title">BASE Quiz Game</div>
+        <div class="game-subtitle">How well do you know BASE?</div>
+        <button class="start-btn" onclick="startGame()">START</button>
+        <div class="controls">
+            <div class="controls-title">Controls:</div>
+            <div>🎮 SPACE or CLICK - jump</div>
+            <div>⏸️ P or ESC - pause</div>
+            <div>🎯 Answer BASE questions every 500 meters</div>
+            <div>❤️ You have 3 lives - don't hit obstacles!</div>
+        </div>
+    </div>
+
+    <!-- Countdown -->
+    <div id="countdownOverlay" class="countdown-overlay" style="display: none;">
+        <div id="countdownText">Get Ready!</div>
+    </div>
+    
+    <div id="gameOverScreen" class="game-over" style="display: none;">
+        <h2>GAME OVER</h2>
+        <p>Score: <span id="finalScore">0</span></p>
+        <p>Distance: <span id="finalDistance">0</span>m</p>
+        <button class="restart-btn" onclick="restartGame()">RESTART</button>
+        <p style="font-size: 14px; margin-top: 20px;">Press SPACE or CLICK to jump</p>
+    </div>
+    <div id="pauseScreen" class="pause-screen" style="display: none;">
+        <h2>PAUSED</h2>
+        <p>Press P or ESC to resume</p>
+    </div>
+    <div id="quizScreen" class="quiz-screen" style="display: none;">
+        <div class="quiz-progress" id="quizProgress">Question 1 of 10</div>
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div class="quiz-answers" id="quizAnswers"></div>
+        <div id="quizFeedback" style="margin-top: 20px; font-size: 18px;"></div>
+    </div>
+    <div id="finalScreen" class="final-screen" style="display: none;">
+        <h2 id="finalTitle"></h2>
+        <img id="finalImage" class="final-image" src="" alt="">
+        <p id="finalText"></p>
+        <button class="restart-btn" onclick="restartGame()">START AGAIN</button>
+    </div>
+
+    <script>
+        // Get canvas and context
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const pauseScreen = document.getElementById('pauseScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const finalScreen = document.getElementById('finalScreen');
+        const mainMenu = document.getElementById('mainMenu');
+        const countdownOverlay = document.getElementById('countdownOverlay');
+
+        // Audio system
+        let audioContext;
+        let masterVolume = 0.3;
+        let soundEnabled = true;
+        let musicEnabled = true;
+        let backgroundMusic = null;
+
+        // Initialize background music
+        function initBackgroundMusic() {
+            backgroundMusic = new Audio('https://anthonyrix.github.io/audio/Cosmic-Shadows.mp3');
+            backgroundMusic.loop = true;
+            backgroundMusic.volume = 0.3;
+            
+            // Handle loading errors
+            backgroundMusic.addEventListener('error', (e) => {
+                console.log('Music loading error:', e);
+                musicEnabled = false;
+                document.getElementById('musicToggle').textContent = '🔇';
+            });
+            
+            // Auto-play after loading
+            backgroundMusic.addEventListener('canplaythrough', () => {
+                if (musicEnabled && gameStarted && !game.paused) {
+                    backgroundMusic.play().catch(e => {
+                        console.log('Autoplay blocked by browser');
+                    });
+                }
+            });
+        }
+
+        // Background music control
+        function playBackgroundMusic() {
+            if (backgroundMusic && musicEnabled) {
+                backgroundMusic.play().catch(e => {
+                    console.log('Failed to play music:', e);
+                });
+            }
+        }
+
+        function pauseBackgroundMusic() {
+            if (backgroundMusic && !backgroundMusic.paused) {
+                backgroundMusic.pause();
+            }
+        }
+
+        function stopBackgroundMusic() {
+            if (backgroundMusic) {
+                backgroundMusic.pause();
+                backgroundMusic.currentTime = 0;
+            }
+        }
+
+        // Initialize audio context
+        function initAudioContext() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.log('Web Audio API not supported');
+                soundEnabled = false;
+            }
+        }
+
+        // Create sound effect
+        function createSound(frequency, duration, type = 'sine', volume = 0.3) {
+            if (!audioContext || !soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(volume * masterVolume, audioContext.currentTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        // Create complex sound with multiple frequencies
+        function createComplexSound(frequencies, duration, volume = 0.2) {
+            if (!audioContext || !soundEnabled) return;
+            
+            frequencies.forEach((freq, index) => {
+                setTimeout(() => {
+                    createSound(freq.frequency, freq.duration || duration, freq.type || 'sine', volume);
+                }, freq.delay || 0);
+            });
+        }
+
+        // Sound effects
+        const sounds = {
+            jump: () => createSound(800, 0.1, 'square', 0.2),
+            
+            hit: () => createComplexSound([
+                { frequency: 150, duration: 0.1, type: 'sawtooth' },
+                { frequency: 100, duration: 0.15, type: 'square', delay: 50 }
+            ], 0.15, 0.4),
+            
+            gameOver: () => createComplexSound([
+                { frequency: 440, duration: 0.3, type: 'sine' },
+                { frequency: 349, duration: 0.3, type: 'sine', delay: 100 },
+                { frequency: 293, duration: 0.3, type: 'sine', delay: 200 },
+                { frequency: 220, duration: 0.5, type: 'sine', delay: 300 }
+            ], 0.8, 0.5),
+            
+            correctAnswer: () => createComplexSound([
+                { frequency: 523, duration: 0.15, type: 'sine' },
+                { frequency: 659, duration: 0.15, type: 'sine', delay: 100 },
+                { frequency: 784, duration: 0.2, type: 'sine', delay: 200 }
+            ], 0.35, 0.4),
+            
+            wrongAnswer: () => createComplexSound([
+                { frequency: 220, duration: 0.2, type: 'square' },
+                { frequency: 185, duration: 0.2, type: 'square', delay: 100 },
+                { frequency: 147, duration: 0.3, type: 'square', delay: 200 }
+            ], 0.5, 0.3),
+            
+            perfectScore: () => {
+                // Victory melody
+                const melody = [
+                    { frequency: 523, duration: 0.2, delay: 0 },
+                    { frequency: 659, duration: 0.2, delay: 200 },
+                    { frequency: 784, duration: 0.2, delay: 400 },
+                    { frequency: 1047, duration: 0.3, delay: 600 },
+                    { frequency: 784, duration: 0.2, delay: 900 },
+                    { frequency: 1047, duration: 0.2, delay: 1100 },
+                    { frequency: 1319, duration: 0.4, delay: 1300 }
+                ];
+                createComplexSound(melody, 1.7, 0.4);
+            },
+            
+            failedQuiz: () => {
+                // Sad melody
+                const melody = [
+                    { frequency: 440, duration: 0.4, delay: 0 },
+                    { frequency: 392, duration: 0.4, delay: 400 },
+                    { frequency: 349, duration: 0.4, delay: 800 },
+                    { frequency: 293, duration: 0.6, delay: 1200 }
+                ];
+                createComplexSound(melody, 1.8, 0.4);
+            }
+        };
+
+        // Sound controls
+        document.getElementById('soundToggle').onclick = () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+        };
+
+        document.getElementById('volumeUp').onclick = () => {
+            masterVolume = Math.min(1.0, masterVolume + 0.1);
+            if (backgroundMusic) {
+                backgroundMusic.volume = Math.min(1.0, backgroundMusic.volume + 0.1);
+            }
+        };
+
+        document.getElementById('musicToggle').onclick = () => {
+            musicEnabled = !musicEnabled;
+            document.getElementById('musicToggle').textContent = musicEnabled ? '🎵' : '🔇';
+            
+            if (musicEnabled && gameStarted && !game.paused) {
+                playBackgroundMusic();
+            } else {
+                pauseBackgroundMusic();
+            }
+        };
+
+        // Game state
+        let gameStarted = false;
+        let countdownActive = false;
+
+        // Base questions
+        const questions = [
+            {
+                question: "What is Base?",
+                answers: ["Cryptocurrency exchange", "Ethereum Layer 2 incubated by Coinbase", "Mobile wallet for Bitcoin"],
+                correct: 1
+            },
+            {
+                question: "Who is the founder or key leader of the Base project?",
+                answers: ["Brian Armstrong", "Vitalik Buterin", "Jesse Pollak"],
+                correct: 2
+            },
+            {
+                question: "What is Base's goal regarding fees and transaction speed?",
+                answers: ["Fees ~$1, confirmation in 10 seconds", "Fees below 1 cent, transactions faster than 1 second", "Free transactions with 5-minute confirmation"],
+                correct: 1
+            },
+            {
+                question: "What technology is Base built on?",
+                answers: ["Solana", "Ethereum L1", "Ethereum L2 based on Optimism Superchain"],
+                correct: 2
+            },
+            {
+                question: "What is the name of the new 'all-in-one' app from Base, introduced in July 2024?",
+                answers: ["Base Wallet", "Base App (formerly Coinbase Wallet)", "OnchainOS"],
+                correct: 1
+            },
+            {
+                question: "What can you do in Base App?",
+                answers: ["Only store ETH", "Create content, earn, trade, communicate and pay", "Play one single game"],
+                correct: 1
+            },
+            {
+                question: "Which stablecoin is used for fast payments in Base Pay?",
+                answers: ["DAI", "USDT", "USDC"],
+                correct: 2
+            },
+            {
+                question: "What opportunities do developers have on Base?",
+                answers: ["Only launch NFTs", "Launch apps, tokens, even their own chains", "Only clone apps from Ethereum"],
+                correct: 1
+            },
+            {
+                question: "What support programs exist for builders on Base?",
+                answers: ["Only hackathons", "Builder Rewards (up to 2 ETH/week), grants, retroactive funding", "Only free hosting"],
+                correct: 1
+            },
+            {
+                question: "How many countries does Base's economy cover through onramps?",
+                answers: ["50+ countries", "100+ countries", "190+ countries"],
+                correct: 2
+            },
+            {
+                question: "What level in the Ethereum stack does Base represent?",
+                answers: ["Layer 1", "Layer 2", "Sidechain"],
+                correct: 1
+            },
+            {
+                question: "Which company incubated Base?",
+                answers: ["Binance", "Kraken", "Coinbase"],
+                correct: 2
+            },
+            {
+                question: "What is the maximum APY you can get for storing USDC in Base App?",
+                answers: ["2.5%", "4.1%", "6.0%"],
+                correct: 1
+            },
+            {
+                question: "What type of blockchain is Base?",
+                answers: ["Independent Layer 1", "Ethereum Layer 2", "Bitcoin sidechain"],
+                correct: 1
+            },
+            {
+                question: "What is the name of the new 'all-in-one' app introduced by Base in July 2024?",
+                answers: ["Coinbase Wallet", "Base Wallet", "Base App"],
+                correct: 2
+            },
+            {
+                question: "What maximum APY can you get for storing USDC in Base App?",
+                answers: ["2.5%", "4.1%", "5.8%"],
+                correct: 1
+            },
+            {
+                question: "How many countries are covered through onramps in the Base ecosystem?",
+                answers: ["100+", "150+", "190+"],
+                correct: 2
+            },
+            {
+                question: "What can developers do on Base?",
+                answers: ["Only launch NFTs", "Launch apps, tokens and even their own chains", "Only clone Uniswap"],
+                correct: 1
+            },
+            {
+                question: "What is Base's goal for fees and transaction speed?",
+                answers: ["Fees below 1 cent, confirmation under 1 second", "Free transactions with 5-second confirmation", "Fees ~$0.10, confirmation in 2 seconds"],
+                correct: 0
+            },
+            {
+                question: "What support programs are available for developers on Base?",
+                answers: ["Only technical documentation", "Builder Rewards (up to 2 ETH/week), grants, Base Batches and retroactive funding", "Only hackathons once a year"],
+                correct: 1
+            }
+        ];
+
+        // Game variables
+        let player = {
+            x: 100,
+            y: 475,
+            size: 25,
+            speedX: 5,
+            speedY: 0,
+            rotation: 0,
+            isJumping: false,
+            groundY: 475,
+            lives: 3,
+            isBlinking: false,
+            blinkTimer: 0,
+            isInvincible: false,
+            invincibilityTimer: 0
+        };
+
+        let game = {
+            gravity: 0.8,
+            jumpPower: -15,
+            level: 1,
+            distance: 0,
+            score: 0,
+            obstacles: [],
+            particles: [],
+            gameOver: false,
+            obstacleSpawnTimer: 0,
+            backgroundOffset: 0,
+            groundLevel: 500,
+            paused: false,
+            quiz: {
+                active: false,
+                currentQuestion: 0,
+                correctAnswers: 0,
+                questionsAsked: 0,
+                usedQuestions: [],
+                nextQuizDistance: 500
+            }
+        };
+
+        // Load player image
+        const playerImage = new Image();
+        playerImage.src = 'https://i.ibb.co/BHK3jdRF/Base-logo400x400.jpg';
+
+        // Obstacle types with different shapes and colors
+        const obstacleTypes = [
+            {
+                name: 'spike',
+                color: '#FF0040',
+                shadowColor: '#FF0040',
+                width: 25,
+                height: 40,
+                weight: 30
+            },
+            {
+                name: 'block',
+                color: '#FF4000',
+                shadowColor: '#FF4000',
+                width: 30,
+                height: 50,
+                weight: 25
+            },
+            {
+                name: 'star',
+                color: '#FF0080',
+                shadowColor: '#FF0080',
+                width: 35,
+                height: 35,
+                weight: 15
+            },
+            {
+                name: 'diamond',
+                color: '#8000FF',
+                shadowColor: '#8000FF',
+                width: 30,
+                height: 40,
+                weight: 12
+            },
+            {
+                name: 'circle',
+                color: '#FF0000',
+                shadowColor: '#FF0000',
+                width: 35,
+                height: 35,
+                weight: 20
+            },
+            {
+                name: 'double_spike',
+                color: '#FF6600',
+                shadowColor: '#FF6600',
+                width: 50,
+                height: 35,
+                weight: 8
+            },
+            {
+                name: 'triangle',
+                color: '#FF0066',
+                shadowColor: '#FF0066',
+                width: 35,
+                height: 45,
+                weight: 18
+            },
+            {
+                name: 'cross',
+                color: '#CC0099',
+                shadowColor: '#CC0099',
+                width: 30,
+                height: 30,
+                weight: 10
+            }
+        ];
+
+        // Start game function
+        function startGame() {
+            // Initialize audio on first user interaction
+            if (!audioContext) {
+                initAudioContext();
+            }
+            
+            // Initialize background music
+            if (!backgroundMusic) {
+                initBackgroundMusic();
+            }
+            
+            gameStarted = true;
+            mainMenu.style.display = 'none';
+            document.querySelector('.sound-control').style.display = 'block';
+            init();
+            
+            // Start music after a short delay
+            setTimeout(() => {
+                playBackgroundMusic();
+            }, 500);
+        }
+
+        // Countdown function
+        function startCountdown(callback) {
+            countdownActive = true;
+            countdownOverlay.style.display = 'block';
+            
+            let count = 3;
+            const countdownText = document.getElementById('countdownText');
+            
+            function updateCountdown() {
+                if (count > 0) {
+                    countdownText.textContent = count;
+                    count--;
+                    setTimeout(updateCountdown, 1000);
+                } else {
+                    countdownText.textContent = 'GO!';
+                    setTimeout(() => {
+                        countdownOverlay.style.display = 'none';
+                        countdownActive = false;
+                        if (callback) callback();
+                    }, 500);
+                }
+            }
+            
+            updateCountdown();
+        }
+
+        // Initialize
+        function init() {
+            player.x = 100;
+            player.y = player.groundY;
+            player.speedY = 0;
+            player.rotation = 0;
+            player.isJumping = false;
+            player.lives = 3;
+            player.isBlinking = false;
+            player.blinkTimer = 0;
+            player.isInvincible = false;
+            player.invincibilityTimer = 0;
+            
+            game.level = 1;
+            game.distance = 0;
+            game.score = 0;
+            game.obstacles = [];
+            game.particles = [];
+            game.gameOver = false;
+            game.obstacleSpawnTimer = 0;
+            game.backgroundOffset = 0;
+            game.paused = false;
+            
+            // Reset quiz
+            game.quiz.active = false;
+            game.quiz.currentQuestion = 0;
+            game.quiz.correctAnswers = 0;
+            game.quiz.questionsAsked = 0;
+            game.quiz.usedQuestions = [];
+            game.quiz.nextQuizDistance = 500;
+            
+            gameOverScreen.style.display = 'none';
+            pauseScreen.style.display = 'none';
+            quizScreen.style.display = 'none';
+            finalScreen.style.display = 'none';
+        }
+
+        // Get random unused question
+        function getRandomQuestion() {
+            let availableQuestions = questions.filter((q, index) => !game.quiz.usedQuestions.includes(index));
+            if (availableQuestions.length === 0) {
+                // If all questions used, reset list
+                game.quiz.usedQuestions = [];
+                availableQuestions = questions;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            const selectedQuestion = availableQuestions[randomIndex];
+            const originalIndex = questions.indexOf(selectedQuestion);
+            game.quiz.usedQuestions.push(originalIndex);
+            
+            return selectedQuestion;
+        }
+
+        // Show quiz
+        function showQuiz() {
+            game.quiz.active = true;
+            game.paused = true;
+            pauseBackgroundMusic(); // Stop music during quiz
+            
+            const question = getRandomQuestion();
+            game.quiz.currentQuestion = question;
+            
+            document.getElementById('quizProgress').textContent = `Question ${game.quiz.questionsAsked + 1} of 10`;
+            document.getElementById('quizQuestion').textContent = question.question;
+            document.getElementById('quizFeedback').innerHTML = '';
+            
+            const answersDiv = document.getElementById('quizAnswers');
+            answersDiv.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'quiz-btn';
+                button.textContent = `${String.fromCharCode(65 + index)}) ${answer}`;
+                button.onclick = () => answerQuestion(index);
+                answersDiv.appendChild(button);
+            });
+            
+            quizScreen.style.display = 'block';
+        }
+
+        // Answer question
+        function answerQuestion(selectedIndex) {
+            const buttons = document.querySelectorAll('#quizAnswers .quiz-btn');
+            const feedbackDiv = document.getElementById('quizFeedback');
+            
+            buttons.forEach(btn => btn.onclick = null); // Disable buttons
+            
+            if (selectedIndex === game.quiz.currentQuestion.correct) {
+                buttons[selectedIndex].classList.add('correct');
+                feedbackDiv.innerHTML = '<span style="color: #00FF00;">✅ Correct!</span>';
+                game.quiz.correctAnswers++;
+                sounds.correctAnswer(); // Correct answer sound
+            } else {
+                buttons[selectedIndex].classList.add('incorrect');
+                buttons[game.quiz.currentQuestion.correct].classList.add('correct');
+                feedbackDiv.innerHTML = '<span style="color: #FF0000;">❌ Incorrect!</span><br>You lost 500 meters!';
+                game.distance = Math.max(0, game.distance - 500);
+                sounds.wrongAnswer(); // Wrong answer sound
+            }
+            
+            game.quiz.questionsAsked++;
+            
+            // Continue button
+            setTimeout(() => {
+                const continueBtn = document.createElement('button');
+                continueBtn.className = 'quiz-btn';
+                continueBtn.textContent = 'CONTINUE';
+                continueBtn.onclick = continueAfterQuiz;
+                feedbackDiv.appendChild(continueBtn);
+            }, 2000);
+        }
+
+        // Continue after quiz
+        function continueAfterQuiz() {
+            quizScreen.style.display = 'none';
+            
+            if (game.quiz.questionsAsked >= 10) {
+                showFinalScreen();
+            } else {
+                // Start countdown before resuming game
+                startCountdown(() => {
+                    game.quiz.active = false;
+                    game.paused = false;
+                    game.quiz.nextQuizDistance = game.distance + 500;
+                    playBackgroundMusic(); // Resume music
+                });
+            }
+        }
+
+        // Show final screen
+        function showFinalScreen() {
+            pauseBackgroundMusic(); // Stop music on final screen
+            
+            const finalTitle = document.getElementById('finalTitle');
+            const finalImage = document.getElementById('finalImage');
+            const finalText = document.getElementById('finalText');
+            
+            if (game.quiz.correctAnswers === 10) {
+                finalTitle.textContent = 'You know BASE well!';
+                finalImage.src = 'https://i.ibb.co/KpYLPmMm/logo-base-smile.png';
+                finalText.textContent = `Congratulations! You answered all ${game.quiz.correctAnswers} questions correctly!`;
+                sounds.perfectScore(); // Perfect score sound
+            } else {
+                finalTitle.textContent = 'You were close, try again';
+                finalImage.src = 'https://i.ibb.co/0yvrHKxG/logo-sad.png';
+                finalText.textContent = `You answered ${game.quiz.correctAnswers} out of 10 questions correctly.`;
+                sounds.failedQuiz(); // Failed quiz sound
+            }
+            
+            finalScreen.style.display = 'block';
+        }
+
+        // Select random obstacle type based on weight
+        function getRandomObstacleType() {
+            const totalWeight = obstacleTypes.reduce((sum, type) => sum + type.weight, 0);
+            let random = Math.random() * totalWeight;
+            
+            for (const type of obstacleTypes) {
+                random -= type.weight;
+                if (random <= 0) {
+                    return type;
+                }
+            }
+            
+            return obstacleTypes[0];
+        }
+
+        // Get random distance between obstacles
+        function getSpawnInterval() {
+            const baseInterval = 80;
+            const variation = 40;
+            const levelBonus = Math.max(0, 30 - game.level * 3);
+            const adjustedInterval = (baseInterval + Math.random() * variation + levelBonus) * 0.7;
+            return adjustedInterval;
+        }
+
+        // Generate single obstacle
+        function generateSingleObstacle() {
+            const obstacleType = getRandomObstacleType();
+            
+            let obstacle = {
+                x: canvas.width + 50,
+                type: obstacleType.name,
+                color: obstacleType.color,
+                shadowColor: obstacleType.shadowColor,
+                width: obstacleType.width + game.level * 2,
+                height: obstacleType.height + game.level * 3,
+                rotation: 0
+            };
+
+            obstacle.y = game.groundLevel - obstacle.height;
+            game.obstacles.push(obstacle);
+        }
+
+        // Generate obstacle group
+        function generateObstacleGroup() {
+            const groupChance = Math.min(0.3, game.level * 0.05);
+            
+            if (Math.random() < groupChance && game.level > 2) {
+                const groupSize = 2;
+                
+                for (let i = 0; i < groupSize; i++) {
+                    const obstacleType = getRandomObstacleType();
+                    
+                    let obstacle = {
+                        x: canvas.width + 50 + (i * 80),
+                        type: obstacleType.name,
+                        color: obstacleType.color,
+                        shadowColor: obstacleType.shadowColor,
+                        width: obstacleType.width + game.level * 2,
+                        height: obstacleType.height + game.level * 3,
+                        rotation: 0
+                    };
+
+                    obstacle.y = game.groundLevel - obstacle.height;
+                    game.obstacles.push(obstacle);
+                }
+            } else {
+                generateSingleObstacle();
+            }
+        }
+
+        // Create particles for effects
+        function createParticles(x, y, color, count = 5) {
+            for(let i = 0; i < count; i++) {
+                game.particles.push({
+                    x: x,
+                    y: y,
+                    speedX: (Math.random() - 0.5) * 10,
+                    speedY: (Math.random() - 0.5) * 10,
+                    life: 30,
+                    color: color,
+                    size: Math.random() * 3 + 1
+                });
+            }
+        }
+
+        // Check collisions
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+
+        // Function for player blinking
+        function startBlinking() {
+            player.isBlinking = true;
+            player.blinkTimer = 120; // 2 seconds at 60 FPS
+        }
+
+        // Function to activate invincibility
+        function startInvincibility() {
+            player.isInvincible = true;
+            player.invincibilityTimer = 120; // 2 seconds at 60 FPS
+        }
+
+        // Update game logic
+        function update() {
+            if (!gameStarted || game.gameOver || game.paused || countdownActive) return;
+
+            // Update blinking timer
+            if (player.isBlinking) {
+                player.blinkTimer--;
+                if (player.blinkTimer <= 0) {
+                    player.isBlinking = false;
+                }
+            }
+
+            // Update invincibility timer
+            if (player.isInvincible) {
+                player.invincibilityTimer--;
+                if (player.invincibilityTimer <= 0) {
+                    player.isInvincible = false;
+                }
+            }
+
+            // Movement and distance
+            game.distance += player.speedX / 10;
+            game.backgroundOffset += player.speedX;
+            
+            // Check for quiz every 500 meters
+            if (game.distance >= game.quiz.nextQuizDistance && game.quiz.questionsAsked < 10) {
+                showQuiz();
+                return;
+            }
+            
+            // Increase score
+            game.score += Math.floor(player.speedX / 5);
+
+            // Player physics
+            if (player.isJumping) {
+                player.speedY += game.gravity;
+                player.y += player.speedY;
+                player.rotation += 8;
+                
+                if (player.y >= player.groundY) {
+                    player.y = player.groundY;
+                    player.isJumping = false;
+                    player.speedY = 0;
+                    player.rotation = 0;
+                    createParticles(player.x + player.size/2, player.y + player.size, '#00FFFF', 3);
+                }
+            } else {
+                player.rotation = 0;
+            }
+
+            // Generate obstacles
+            game.obstacleSpawnTimer++;
+            const spawnInterval = getSpawnInterval();
+            
+            if (game.obstacleSpawnTimer >= spawnInterval) {
+                generateObstacleGroup();
+                game.obstacleSpawnTimer = 0;
+            }
+
+            // Update obstacles
+            for (let i = game.obstacles.length - 1; i >= 0; i--) {
+                const obstacle = game.obstacles[i];
+                obstacle.x -= player.speedX;
+                
+                if (obstacle.type === 'star' || obstacle.type === 'diamond') {
+                    obstacle.rotation += 3;
+                }
+
+                const playerRect = {
+                    x: player.x + 3,
+                    y: player.y + 3,
+                    width: player.size - 6,
+                    height: player.size - 6
+                };
+                
+                const obstacleRect = {
+                    x: obstacle.x,
+                    y: obstacle.y,
+                    width: obstacle.width,
+                    height: obstacle.height
+                };
+
+                if (checkCollision(playerRect, obstacleRect)) {
+                    // Player loses life on collision only if not invincible
+                    if (!player.isInvincible) {
+                        player.lives--;
+                        createParticles(player.x + player.size/2, player.y + player.size/2, obstacle.color, 10);
+                        sounds.hit(); // Hit obstacle sound
+                        
+                        // Start blinking and invincibility
+                        startBlinking();
+                        startInvincibility();
+                        
+                        // Remove obstacle
+                        game.obstacles.splice(i, 1);
+                        
+                        // Check if lives are over
+                        if (player.lives <= 0) {
+                            game.gameOver = true;
+                            pauseBackgroundMusic(); // Stop music on defeat
+                            sounds.gameOver(); // Game over sound
+                            showGameOver();
+                            return;
+                        }
+                    }
+                    continue; // Move to next obstacle
+                }
+
+                if (obstacle.x + obstacle.width < 0) {
+                    game.obstacles.splice(i, 1);
+                    game.score += 15;
+                }
+            }
+
+            // Update particles
+            for (let i = game.particles.length - 1; i >= 0; i--) {
+                const particle = game.particles[i];
+                particle.x += particle.speedX;
+                particle.y += particle.speedY;
+                particle.life--;
+                particle.speedY += 0.3;
+                
+                if (particle.life <= 0) {
+                    game.particles.splice(i, 1);
+                }
+            }
+
+            // Level up
+            if (game.distance > game.level * 500) {
+                game.level++;
+                player.speedX += 0.3;
+                createParticles(canvas.width/2, 100, '#00FF00', 15);
+            }
+        }
+
+        // Draw background with neon waves
+        function drawBackground() {
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#1a0033');
+            gradient.addColorStop(1, '#000011');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#00FFFF';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#00FFFF';
+            
+            ctx.beginPath();
+            for (let x = 0; x <= canvas.width; x += 5) {
+                const y = 150 + Math.sin((x + game.backgroundOffset) / 80) * 30;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = '#FF0080';
+            ctx.shadowColor = '#FF0080';
+            ctx.beginPath();
+            for (let x = 0; x <= canvas.width; x += 5) {
+                const y = 250 + Math.sin((x + game.backgroundOffset) / 60 + Math.PI/3) * 25;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = '#00FFFF';
+            ctx.shadowColor = '#00FFFF';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, game.groundLevel);
+            ctx.lineTo(canvas.width, game.groundLevel);
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+        }
+
+        // Draw player
+        function drawPlayer() {
+            if (!gameStarted) return;
+            
+            // If player is blinking, draw with transparency
+            if (player.isBlinking) {
+                // Blinking: draw with alternating transparency
+                const blinkPhase = Math.floor(player.blinkTimer / 5) % 2;
+                if (blinkPhase === 0) {
+                    return; // Skip rendering
+                }
+            }
+            
+            if (playerImage.complete) {
+                ctx.save();
+                ctx.translate(player.x + player.size/2, player.y + player.size/2);
+                ctx.rotate(player.rotation * Math.PI / 180);
+                
+                ctx.drawImage(
+                    playerImage,
+                    -player.size/2,
+                    -player.size/2,
+                    player.size,
+                    player.size
+                );
+                
+                ctx.restore();
+            } else {
+                ctx.save();
+                ctx.translate(player.x + player.size/2, player.y + player.size/2);
+                ctx.rotate(player.rotation * Math.PI / 180);
+                
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#0080FF';
+                ctx.fillStyle = '#0080FF';
+                ctx.fillRect(-player.size/2, -player.size/2, player.size, player.size);
+                
+                ctx.shadowBlur = 5;
+                ctx.fillStyle = '#00AAFF';
+                ctx.fillRect(-player.size/2 + 3, -player.size/2 + 3, player.size - 6, player.size - 6);
+                
+                ctx.restore();
+            }
+        }
+
+        // Draw star
+        function drawStar(x, y, size, rotation) {
+            const spikes = 8;
+            const outerRadius = size / 2;
+            const innerRadius = outerRadius * 0.5;
+            
+            ctx.save();
+            ctx.translate(x + size/2, y + size/2);
+            ctx.rotate(rotation * Math.PI / 180);
+            ctx.beginPath();
+            
+            for (let i = 0; i < spikes * 2; i++) {
+                const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                const angle = (i * Math.PI) / spikes;
+                const px = Math.cos(angle) * radius;
+                const py = Math.sin(angle) * radius;
+                
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Draw diamond
+        function drawDiamond(x, y, width, height, rotation) {
+            ctx.save();
+            ctx.translate(x + width/2, y + height/2);
+            ctx.rotate(rotation * Math.PI / 180);
+            ctx.beginPath();
+            ctx.moveTo(0, -height/2);
+            ctx.lineTo(width/2, 0);
+            ctx.lineTo(0, height/2);
+            ctx.lineTo(-width/2, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Draw cross
+        function drawCross(x, y, size) {
+            const thickness = size / 4;
+            ctx.fillRect(x + size/2 - thickness/2, y, thickness, size);
+            ctx.fillRect(x, y + size/2 - thickness/2, size, thickness);
+        }
+
+        // Draw obstacles
+        function drawObstacles() {
+            if (!gameStarted) return;
+            
+            game.obstacles.forEach(obstacle => {
+                ctx.save();
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = obstacle.shadowColor;
+                ctx.fillStyle = obstacle.color;
+
+                switch(obstacle.type) {
+                    case 'spike':
+                        ctx.beginPath();
+                        ctx.moveTo(obstacle.x + obstacle.width/2, obstacle.y);
+                        ctx.lineTo(obstacle.x, obstacle.y + obstacle.height);
+                        ctx.lineTo(obstacle.x + obstacle.width, obstacle.y + obstacle.height);
+                        ctx.closePath();
+                        ctx.fill();
+                        break;
+                        
+                    case 'block':
+                        ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                        break;
+                        
+                    case 'star':
+                        drawStar(obstacle.x, obstacle.y, obstacle.width, obstacle.rotation);
+                        break;
+                        
+                    case 'diamond':
+                        drawDiamond(obstacle.x, obstacle.y, obstacle.width, obstacle.height, obstacle.rotation);
+                        break;
+                        
+                    case 'circle':
+                        ctx.beginPath();
+                        ctx.arc(obstacle.x + obstacle.width/2, obstacle.y + obstacle.height/2, obstacle.width/2, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                        
+                    case 'double_spike':
+                        ctx.beginPath();
+                        ctx.moveTo(obstacle.x + obstacle.width/4, obstacle.y);
+                        ctx.lineTo(obstacle.x, obstacle.y + obstacle.height);
+                        ctx.lineTo(obstacle.x + obstacle.width/2, obstacle.y + obstacle.height);
+                        ctx.lineTo(obstacle.x + 3*obstacle.width/4, obstacle.y);
+                        ctx.lineTo(obstacle.x + obstacle.width/2, obstacle.y + obstacle.height);
+                        ctx.lineTo(obstacle.x + obstacle.width, obstacle.y + obstacle.height);
+                        ctx.closePath();
+                        ctx.fill();
+                        break;
+                        
+                    case 'triangle':
+                        ctx.beginPath();
+                        ctx.moveTo(obstacle.x + obstacle.width/2, obstacle.y);
+                        ctx.lineTo(obstacle.x, obstacle.y + obstacle.height);
+                        ctx.lineTo(obstacle.x + obstacle.width, obstacle.y + obstacle.height);
+                        ctx.closePath();
+                        ctx.fill();
+                        break;
+                        
+                    case 'cross':
+                        drawCross(obstacle.x, obstacle.y, obstacle.width);
+                        break;
+                }
+                ctx.restore();
+            });
+        }
+
+        // Draw particles
+        function drawParticles() {
+            if (!gameStarted) return;
+            
+            game.particles.forEach(particle => {
+                ctx.save();
+                ctx.globalAlpha = particle.life / 30;
+                ctx.fillStyle = particle.color;
+                ctx.shadowBlur = 5;
+                ctx.shadowColor = particle.color;
+                ctx.fillRect(particle.x, particle.y, particle.size, particle.size);
+                ctx.restore();
+            });
+        }
+
+        // Draw UI
+        function drawUI() {
+            if (!gameStarted) return;
+            
+            ctx.save();
+            ctx.fillStyle = '#00FFFF';
+            ctx.font = '20px Arial';
+            ctx.shadowBlur = 5;
+            ctx.shadowColor = '#00FFFF';
+            
+            ctx.fillText(`Score: ${game.score}`, 20, 30);
+            ctx.fillText(`Distance: ${Math.floor(game.distance)}m`, 20, 55);
+            ctx.fillText(`Level: ${game.level}`, 20, 80);
+            ctx.fillText(`Lives: ${player.lives}`, 20, 105);
+            
+            // Show quiz progress
+            if (game.quiz.questionsAsked < 10) {
+                const nextQuiz = game.quiz.nextQuizDistance - game.distance;
+                if (nextQuiz <= 100 && nextQuiz > 0) {
+                    ctx.fillStyle = '#FFFF00';
+                    ctx.fillText(`Quiz in ${Math.ceil(nextQuiz)}m`, 20, 130);
+                }
+                ctx.fillStyle = '#00FF00';
+                ctx.fillText(`Quiz Progress: ${game.quiz.questionsAsked}/10`, 20, 155);
+            }
+            
+            ctx.restore();
+        }
+
+        // Main draw function
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawBackground();
+            drawParticles();
+            drawObstacles();
+            drawPlayer();
+            drawUI();
+        }
+
+        // Show Game Over screen
+        function showGameOver() {
+            document.getElementById('finalScore').textContent = game.score;
+            document.getElementById('finalDistance').textContent = Math.floor(game.distance);
+            gameOverScreen.style.display = 'block';
+        }
+
+        // Show pause screen
+        function showPauseScreen() {
+            pauseScreen.style.display = 'block';
+        }
+
+        // Hide pause screen
+        function hidePauseScreen() {
+            pauseScreen.style.display = 'none';
+        }
+
+        // Restart game
+        function restartGame() {
+            gameStarted = false;
+            stopBackgroundMusic(); // Stop music on restart
+            mainMenu.style.display = 'block';
+            document.querySelector('.sound-control').style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            finalScreen.style.display = 'none';
+            init();
+        }
+
+        // Jump
+        function jump() {
+            if (!player.isJumping && !game.gameOver && !game.paused && gameStarted && !countdownActive) {
+                player.speedY = game.jumpPower;
+                player.isJumping = true;
+                sounds.jump(); // Jump sound
+                createParticles(player.x + player.size/2, player.y + player.size, '#00FFFF', 5);
+            }
+        }
+
+        // Toggle pause
+        function togglePause() {
+            if (!gameStarted || game.gameOver || game.quiz.active || countdownActive) return;
+            game.paused = !game.paused;
+            if (game.paused) {
+                pauseBackgroundMusic(); // Stop music on pause
+                showPauseScreen();
+            } else {
+                playBackgroundMusic(); // Resume music when unpausing
+                hidePauseScreen();
+            }
+        }
+
+        // Event handlers
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                jump();
+            }
+            if (e.code === 'KeyP' || e.code === 'Escape') {
+                e.preventDefault();
+                togglePause();
+            }
+        });
+
+        canvas.addEventListener('click', () => {
+            if (gameStarted && !game.paused && !countdownActive) jump();
+        });
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (gameStarted && !game.paused && !countdownActive) jump();
+        });
+
+        // Game loop
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start game
+        init();
+        gameLoop();
+    </script>
+</body>
+</html>
